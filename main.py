@@ -61,3 +61,17 @@ for i in list:
     print(clean_df[i].max(),"of",i)
     print(clean_df[i].min(),"of",i)
     print(clean_df[i].gt(0).sum(),"of",i)
+
+print(clean_df.columns)
+print(clean_df["Country"].value_counts()) #all from united states
+print(clean_df["City"].unique())
+city_counts=pd.DataFrame(clean_df["City"].value_counts())
+#print(city_counts.columns)
+plt.figure(figsize=(10,20))
+plt.bar(clean_df["City"].unique(),city_counts["count"])
+plt.title("Distribution of Cities superstore")
+plt.xlabel("Cities")
+plt.ylabel("How many superstores are there")
+plt.xticks(rotation=90)
+plt.show()
+#print(clean_df["State"].value_counts().to_string())
