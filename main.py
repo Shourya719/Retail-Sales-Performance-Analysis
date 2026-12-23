@@ -54,24 +54,59 @@ for i in clean_df["Postal Code"]:
         print("neg is",i,)
 
 #optimal way
-list=["Sales","Quantity","Discount","Profit","Postal Code"]
-for i in list:
-    print(clean_df[i].le(0).sum()," of ",i)
-    print(clean_df[i].eq(0).sum(),"of",i)
-    print(clean_df[i].max(),"of",i)
-    print(clean_df[i].min(),"of",i)
-    print(clean_df[i].gt(0).sum(),"of",i)
+categories=["Sales","Quantity","Discount","Profit","Postal Code"]
+for i in categories:
+    print(clean_df[i].le(0).sum()," is less than equal to 0 of ",i)
+    print(clean_df[i].eq(0).sum(),"is equal to 0 of",i)
+    print(clean_df[i].max(),"is max of",i)
+    print(clean_df[i].min(),"is min of",i)
+    print(clean_df[i].gt(0).sum(),"is greater than 0 of",i)
 
-print(clean_df.columns)
-print(clean_df["Country"].value_counts()) #all from united states
+#brute force
+temp=pd.DataFrame(clean_df["Profit"].le(0).items(),columns=["index","boolean_value"])
+print(temp)
+profit_status=[]
+for value in temp["boolean_value"]:
+    if(value==True):
+        profit_status.append("either 'No Profit' or 'Loss'")
+    else:
+        profit_status.append("Profit")
+clean_df["Profit/Loss"]= profit_status
+print(clean_df[["Profit","Profit/Loss"]].to_string()) #to know where is profit and where is loss
+
+#optimal way
+conditions=[
+    clean_df["Profit"]<0,
+    clean_df["Profit"]==0,
+    clean_df["Profit"]>0]
+choices=["Loss","No Profit","Profit"]
+clean_df["Profit/Loss"]=np.select(conditions,choices)
+print(clean_df[["Profit", "Profit/Loss"]].head(20)) #to know where is profit and where is loss
+
+print(clean_df["Country"].value_counts()) #all are from united states
+
 print(clean_df["City"].unique())
-city_counts=pd.DataFrame(clean_df["City"].value_counts())
-#print(city_counts.columns)
-plt.figure(figsize=(10,20))
-plt.bar(clean_df["City"].unique(),city_counts["count"])
-plt.title("Distribution of Cities superstore")
-plt.xlabel("Cities")
-plt.ylabel("How many superstores are there")
-plt.xticks(rotation=90)
+city_counts=pd.DataFrame(clean_df["City"].value_counts().head(20).items(),columns=["City","Counts"])
+print(city_counts)
+plt.figure(figsize=(8,13))
+bars=plt.barh(city_counts["City"],city_counts["Counts"],color="green")
+plt.bar_label(bars,padding=4) #to add counts in front of bars
+plt.title("Distribution of Cities superstores")
+plt.ylabel("Cities")
+plt.xlabel("How many superstores are there")
+plt.savefig("visualization/Distribution of Cities superstores.png")
 plt.show()
-#print(clean_df["State"].value_counts().to_string())
+
+print(clean_df["State"].unique())
+state_counts=pd.DataFrame(clean_df["State"].value_counts().head(20).items(),columns=["State","Counts"])
+print(state_counts)
+plt.figure(figsize=(8,13))
+bars=plt.barh(state_counts["State"],state_counts["Counts"],color="red")
+plt.bar_label(bars,padding=4) #to add counts in front of bars
+plt.title("Distribution of States superstores")
+plt.ylabel("States")
+plt.xlabel("How many superstores are there")
+plt.savefig("visualization/Distribution of States superstores.png")
+plt.show()
+
+
