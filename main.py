@@ -24,7 +24,9 @@ print(clean_df["Ship Mode"].value_counts())
 print(clean_df["Segment"].value_counts()) 
 print(clean_df["Region"].value_counts()) 
 print(clean_df["Category"].value_counts()) 
-print(clean_df["Sub-Category"].value_counts()) 
+print(clean_df["Sub-Category"].value_counts())
+
+clean_df.to_csv("data/SampleSuperstore cleaned.csv",index=False)
 
 #brute force
 for i in clean_df["Profit"]:
@@ -80,7 +82,7 @@ conditions=[
     clean_df["Profit"]==0,
     clean_df["Profit"]>0]
 choices=["Loss","No Profit","Profit"]
-clean_df["Profit/Loss"]=np.select(conditions,choices)
+clean_df["Profit/Loss"]=np.select(conditions,choices,default="unknown")
 print(clean_df[["Profit", "Profit/Loss"]].head(20)) #to know where is profit and where is loss
 
 print(clean_df["Country"].value_counts()) #all are from united states
@@ -109,4 +111,63 @@ plt.xlabel("How many superstores are there")
 plt.savefig("visualization/Distribution of States superstores.png")
 plt.show()
 
+print(clean_df[["Sales","Profit"]].describe()) #both ontains outliers
+print(clean_df[["Sales","Profit"]].skew())  #Sales 12.970620,  Profit 7.559882 highly positively skewed
+plt.boxplot(clean_df["Sales"],orientation="horizontal")#to confirm outliers exist or not
+plt.title("box plot of sales")
+plt.savefig("visualization/box plot of sales.png")
+plt.show()
+plt.boxplot(clean_df["Profit"],orientation="horizontal")#to confirm outliers exist or not
+plt.title("box plot of profit")
+plt.savefig("visualization/box plot of profit.png")
+plt.show()
 
+print(clean_df["Quantity"].value_counts().to_string())
+print(clean_df["Quantity"].unique())
+print(clean_df["Quantity"].value_counts().head(5)) #here are top 5 quantities 
+quantity_dist=pd.DataFrame(clean_df["Quantity"].value_counts().items(),columns=["Quant","counts"])
+plt.figure(figsize=(10,15))
+plt.subplot(1,2,1)
+plt.bar(quantity_dist["Quant"],quantity_dist["counts"],edgecolor="black")
+plt.xlabel("quantities")
+plt.ylabel("frequency")
+plt.title("bar graph of quantities")
+plt.subplot(1,2,2)
+plt.pie(x=quantity_dist["counts"].head(10),labels=quantity_dist["Quant"].head(10),autopct="%1.2f%%")
+plt.title("pie chart of quantities")
+plt.suptitle("Distributiom of Quantities")
+plt.savefig("visualization/Distributiom of Quantities.png")
+plt.show()
+print(clean_df["Discount"].value_counts().to_string())
+print(clean_df["Discount"].unique())
+print(clean_df["Discount"].value_counts().head(5)) #here are top 5 discounts 
+discount_dist=pd.DataFrame(clean_df["Discount"].value_counts().head(6).items(),columns=["Disct","counts"])
+plt.pie(labels=discount_dist["Disct"],x=discount_dist["counts"],autopct="%1.2f%%")
+plt.title("pie chart of discounts")
+plt.savefig("visualization/Distributiom of Discounts.png")
+plt.show()
+
+print(clean_df["Sales"].head(15))
+print(clean_df["Sales"].sum())# total revenue generated
+print(clean_df["Profit"].sum()) #total profit earned
+print(clean_df["Quantity"].sum()) #total quantity sold
+print("Overall Profit margin =", ((clean_df["Profit"].sum()/clean_df["Sales"].sum())*100))
+print(clean_df["Profit/Loss"].value_counts())
+print("percentage of loss-making records =",(1870/9990)*100)
+print("Expenses =",(clean_df["Sales"].sum()-clean_df["Profit"].sum()))
+
+print("product category that has highest profit, ",clean_df.groupby("Category")[["Sales","Quantity"]].max())
+#since all have same max quantity then max profit is in technology
+print("product category that has lowest profit, ",clean_df.groupby("Category")[["Sales","Quantity"]].min())
+#since all have same min quantity then min profit is in Office Supplies
+grouped=clean_df.groupby("Category")[["Profit","Sales"]].sum()
+margin=(grouped["Profit"]/grouped["Sales"])*100
+print("highest profit margin =",margin.max()) # technology have highest profit margin
+group1=clean_df.groupby("Category")["Sales"].sum()
+print("category contributes most to total revenue =",group1.max()) #technology category contributes most to total revenue
+plt.pie(clean_df.groupby("Category")["Profit"].sum(),autopct="%1.2f%%",labels=clean_df["Category"].unique())
+plt.title("P̲i̲e̲ ̲ch̲a̲r̲t̲ ̲of̲ ̲pr̲o̲f̲i̲t̲ ̲c̲a̲t̲e̲go̲r̲y w̲i̲s̲e̲",color="blue")
+plt.savefig("visualization/pie chart of profit category wise.png")
+plt.show()
+
+print(clean_df.columns)
