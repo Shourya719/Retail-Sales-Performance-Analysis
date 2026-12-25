@@ -90,30 +90,30 @@ print(clean_df["Country"].value_counts()) #all are from united states
 print(clean_df["City"].unique())
 city_counts=pd.DataFrame(clean_df["City"].value_counts().head(20).items(),columns=["City","Counts"])
 print(city_counts)
-plt.figure(figsize=(8,13))
+'''plt.figure(figsize=(8,13))
 bars=plt.barh(city_counts["City"],city_counts["Counts"],color="green")
 plt.bar_label(bars,padding=4) #to add counts in front of bars
 plt.title("Distribution of Cities superstores")
 plt.ylabel("Cities")
 plt.xlabel("How many superstores are there")
 plt.savefig("visualization/Distribution of Cities superstores.png")
-plt.show()
+plt.show()'''
 
 print(clean_df["State"].unique())
 state_counts=pd.DataFrame(clean_df["State"].value_counts().head(20).items(),columns=["State","Counts"])
 print(state_counts)
-plt.figure(figsize=(8,13))
+'''plt.figure(figsize=(8,13))
 bars=plt.barh(state_counts["State"],state_counts["Counts"],color="red")
 plt.bar_label(bars,padding=4) #to add counts in front of bars
 plt.title("Distribution of States superstores")
 plt.ylabel("States")
 plt.xlabel("How many superstores are there")
 plt.savefig("visualization/Distribution of States superstores.png")
-plt.show()
+plt.show()'''
 
 print(clean_df[["Sales","Profit"]].describe()) #both ontains outliers
 print(clean_df[["Sales","Profit"]].skew())  #Sales 12.970620,  Profit 7.559882 highly positively skewed
-plt.boxplot(clean_df["Sales"],orientation="horizontal")#to confirm outliers exist or not
+'''plt.boxplot(clean_df["Sales"],orientation="horizontal")#to confirm outliers exist or not
 plt.title("box plot of sales")
 plt.savefig("visualization/box plot of sales.png")
 plt.show()
@@ -121,12 +121,12 @@ plt.boxplot(clean_df["Profit"],orientation="horizontal")#to confirm outliers exi
 plt.title("box plot of profit")
 plt.savefig("visualization/box plot of profit.png")
 plt.show()
-
+'''
 print(clean_df["Quantity"].value_counts().to_string())
 print(clean_df["Quantity"].unique())
 print(clean_df["Quantity"].value_counts().head(5)) #here are top 5 quantities 
 quantity_dist=pd.DataFrame(clean_df["Quantity"].value_counts().items(),columns=["Quant","counts"])
-plt.figure(figsize=(10,15))
+'''plt.figure(figsize=(10,15))
 plt.subplot(1,2,1)
 plt.bar(quantity_dist["Quant"],quantity_dist["counts"],edgecolor="black")
 plt.xlabel("quantities")
@@ -137,16 +137,16 @@ plt.pie(x=quantity_dist["counts"].head(10),labels=quantity_dist["Quant"].head(10
 plt.title("pie chart of quantities")
 plt.suptitle("Distributiom of Quantities")
 plt.savefig("visualization/Distributiom of Quantities.png")
-plt.show()
+plt.show()'''
 print(clean_df["Discount"].value_counts().to_string())
 print(clean_df["Discount"].unique())
 print(clean_df["Discount"].value_counts().head(5)) #here are top 5 discounts 
 discount_dist=pd.DataFrame(clean_df["Discount"].value_counts().head(6).items(),columns=["Disct","counts"])
-plt.pie(labels=discount_dist["Disct"],x=discount_dist["counts"],autopct="%1.2f%%")
+'''plt.pie(labels=discount_dist["Disct"],x=discount_dist["counts"],autopct="%1.2f%%")
 plt.title("pie chart of discounts")
 plt.savefig("visualization/Distributiom of Discounts.png")
 plt.show()
-
+'''
 print(clean_df["Sales"].head(15))
 print(clean_df["Sales"].sum())# total revenue generated
 print(clean_df["Profit"].sum()) #total profit earned
@@ -165,9 +165,33 @@ margin=(grouped["Profit"]/grouped["Sales"])*100
 print("highest profit margin =",margin.max()) # technology have highest profit margin
 group1=clean_df.groupby("Category")["Sales"].sum()
 print("category contributes most to total revenue =",group1.max()) #technology category contributes most to total revenue
-plt.pie(clean_df.groupby("Category")["Profit"].sum(),autopct="%1.2f%%",labels=clean_df["Category"].unique())
+'''plt.pie(clean_df.groupby("Category")["Profit"].sum(),autopct="%1.2f%%",labels=clean_df.groupby("Category")["Profit"].index)
 plt.title("P̲i̲e̲ ̲ch̲a̲r̲t̲ ̲of̲ ̲pr̲o̲f̲i̲t̲ ̲c̲a̲t̲e̲go̲r̲y w̲i̲s̲e̲",color="blue")
 plt.savefig("visualization/pie chart of profit category wise.png")
-plt.show()
+plt.show()'''
+print(clean_df.groupby("Sub-Category")["Sales"].max().idxmax()) #max sales in sub category is machines
+print(clean_df.groupby("Sub-Category")["Profit"].max().idxmax()) #max profit in sub category is copiers
+print(clean_df.groupby("Sub-Category")["Profit"].min().idxmin()) #min profit in sub category is machines
+group2=clean_df.groupby("Sub-Category")[["Sales","Profit"]].sum()
+margin=(group2["Profit"]/group2["Sales"])*100
+print("worst profit margin =",margin.idxmin()) # Tabels have worst profit margin
+print(clean_df.groupby("Sub-Category")[["Sales","Profit"]].max().sort_values(by="Sales")) #hence,high-sales sub-categories are not necessarily highly profitable 
+# Copiers sub-categories should the business prioritize, because they generate highest profit
 
-print(clean_df.columns)
+print("Region that generates the highest Sales =",clean_df.groupby("Region")["Sales"].max().idxmax()) #Region that generates the highest Sales is South
+print("Region that generates the highest profit =",clean_df.groupby("Region")["Profit"].max().idxmax()) #Region that generates the highest profit is central
+print("Region that generates the lowest profit =",clean_df.groupby("Region")["Profit"].min().idxmin()) #Region that generates the lowest profit is east
+group3=clean_df.groupby("Region")[["Profit","Sales"]].sum()
+margin=(group3["Profit"]/group3["Sales"])*100
+print("highest profit margin =",margin.idxmax()) # west region have highest profit margin
+'''group4=clean_df.groupby("Region")["Sales"].sum()
+plt.pie(group4,labels=group4.index,autopct="%1.2f%%") 
+plt.show()
+group5=clean_df.groupby("Region")["Profit"].sum()
+plt.pie(group5,labels=group5.index,autopct="%1.2f%%") 
+plt.show()'''
+print(clean_df.groupby(["Region","Category"])["Sales"].sum()) #by looking at output-->in west-Furniture performs best and in north,south,east-technology performs best
+print(clean_df.groupby(["Region","Category"])["Profit"].min()) #by looking at output-->in central-office supplies, east-technology, south-technology, west-technology performs best
+print(clean_df.groupby(["Region"])["Profit"].max()) #central region represent the greatest business opportunities,because of max profit
+
+print(clean_df["City"].value_counts())
