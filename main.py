@@ -145,8 +145,8 @@ discount_dist=pd.DataFrame(clean_df["Discount"].value_counts().head(6).items(),c
 '''plt.pie(labels=discount_dist["Disct"],x=discount_dist["counts"],autopct="%1.2f%%")
 plt.title("pie chart of discounts")
 plt.savefig("visualization/Distributiom of Discounts.png")
-plt.show()
-'''
+plt.show()'''
+
 print(clean_df["Sales"].head(15))
 print(clean_df["Sales"].sum())# total revenue generated
 print(clean_df["Profit"].sum()) #total profit earned
@@ -184,14 +184,73 @@ print("Region that generates the lowest profit =",clean_df.groupby("Region")["Pr
 group3=clean_df.groupby("Region")[["Profit","Sales"]].sum()
 margin=(group3["Profit"]/group3["Sales"])*100
 print("highest profit margin =",margin.idxmax()) # west region have highest profit margin
-'''group4=clean_df.groupby("Region")["Sales"].sum()
-plt.pie(group4,labels=group4.index,autopct="%1.2f%%") 
-plt.show()
+group4=clean_df.groupby("Region")["Sales"].sum()
+'''plt.pie(group4,labels=group4.index,autopct="%1.2f%%") 
+plt.show()'''
 group5=clean_df.groupby("Region")["Profit"].sum()
-plt.pie(group5,labels=group5.index,autopct="%1.2f%%") 
+'''plt.pie(group5,labels=group5.index,autopct="%1.2f%%")                                                       
 plt.show()'''
 print(clean_df.groupby(["Region","Category"])["Sales"].sum()) #by looking at output-->in west-Furniture performs best and in north,south,east-technology performs best
-print(clean_df.groupby(["Region","Category"])["Profit"].min()) #by looking at output-->in central-office supplies, east-technology, south-technology, west-technology performs best
+print(clean_df.groupby(["Region","Category"])["Profit"].min()) #by looking at output-->in central-office supplies, east-technology, south-technology, west-technology performs worst
 print(clean_df.groupby(["Region"])["Profit"].max()) #central region represent the greatest business opportunities,because of max profit
 
-print(clean_df["City"].value_counts())
+print(clean_df["City"].value_counts().sort_values(ascending=False).head()) #cities have the highest number of dataset records ---
+#                                        New York City    915
+#                                        Los Angeles      747
+#                                        Philadelphia     536
+#                                        San Francisco    509
+#                                        Seattle          428
+print(clean_df.groupby("City")["Sales"].sum().sort_values(ascending=False).head()) #cities generate the highest Sales--
+#                                        New York City    256368.161
+#                                        Los Angeles      175851.341
+#                                        Seattle          119540.742
+#                                        San Francisco    112627.692
+#                                        Philadelphia     109061.461
+print(clean_df.groupby("City")["Profit"].max().sort_values(ascending=False).head()) #cities generate the highest Profit--
+#                                        Lafayette      8399.9760
+#                                        Seattle        6719.9808
+#                                        Newark         5039.9856
+#                                        Detroit        4946.3700
+#                                        Minneapolis    4630.4755
+print(clean_df.groupby("City")["Profit"].max().sort_values().head()) #cities generate the greatest losses--
+#                                        Champaign       -182.3520
+#                                        Normal          -110.0232
+#                                        Littleton        -98.8018
+#                                        Ontario          -46.1370
+#                                        Commerce City    -32.9292
+group6=clean_df.groupby("City")[["Sales","Profit"]].sum()
+margin=(group6["Profit"]/group6["Sales"])*100
+print(margin.sort_values(ascending=False).head()) #cities have the highest profit margins --
+#                                        Atlantic City    50.000000
+#                                        Grand Island     50.000000
+#                                        New Brunswick    48.454299
+#                                        Summerville      48.388755
+#                                        Holland          48.352532
+city_totals = clean_df.groupby(["City","Region"])[["Sales", "Profit"]].sum().sort_values(by="Sales",ascending=False)
+negative_profit_cities = city_totals[city_totals["Profit"] < 0].head()
+print(negative_profit_cities) #cities with high Sales but negative Profit--
+#                                                                    Sales      Profit
+#                                        City         Region                          
+#                                        Philadelphia East     109061.4610 -13843.2106
+#                                        Houston      Central   64504.7604 -10153.5485
+#                                        Chicago      Central   48539.5410  -6654.5688
+#                                        Jacksonville South     44713.1830  -2323.8350
+#                                        San Antonio  Central   21843.5280  -7299.0502
+
+print(clean_df.groupby("Segment")["Sales"].sum().sort_values(ascending=False).idxmax()) #segment that contributes the highest Sales-- Consumer       1.161011e+06
+print(clean_df.groupby("Segment")["Profit"].sum().sort_values(ascending=False).idxmax()) #segment generates the highest total Profit-- Consumer       134084.1119
+group7=clean_df.groupby("Segment")[["Sales","Profit"]].sum()
+margin=(group7["Profit"]/group7["Sales"])*100
+print(margin.idxmax()) #segment has the highest profit margin-- Home Office    14.042241
+print(clean_df.groupby("Segment")["Quantity"].sum().sort_values(ascending=False).idxmax()) #segment contributes the most to total Quantity sold-- Consumer       19518
+print(clean_df.groupby("Segment")["Profit"].min().idxmin()) #segment generates the greatest losses-- Consumer      -6599.9780
+print(clean_df.groupby("Segment")["Category"].value_counts()) #product categories perform best in each segment-- Consumer     Office Supplies    3127,Corporate    Office Supplies    1820,Home Office  Office Supplies    1077
+
+print(clean_df["Ship Mode"].value_counts().idxmax()) #shipping mode is used most frequently-- Standard Class
+total_sales_and_profit=clean_df.groupby("Ship Mode")[["Sales","Profit"]].sum()
+print(total_sales_and_profit["Sales"].idxmax())
+print(total_sales_and_profit["Profit"].idxmax()) #mode generates the highest total Sales and Profit-- Standard Class
+margin=(total_sales_and_profit["Profit"]/total_sales_and_profit["Sales"])*100
+print(margin.idxmax()) #mode has the highest profit margin-- First Class
+print(clean_df.groupby("Ship Mode")["Profit"].min().idxmin()) #mode has the most loss-making orders-- Standard Class
+
